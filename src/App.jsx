@@ -268,10 +268,28 @@ function Home({ onOpen }) {
   </div>;
 }
 
+const USER_STATE_STORAGE_KEY = "tc-guide-user-state-v1";
+
+function loadOnboardingProgress() {
+  if (typeof window === "undefined") return {};
+
+  try {
+    const saved = window.localStorage.getItem(USER_STATE_STORAGE_KEY);
+    if (!saved) return {};
+
+    const parsed = JSON.parse(saved);
+    return parsed?.onboardingProgress && typeof parsed.onboardingProgress === "object"
+      ? parsed.onboardingProgress
+      : {};
+  } catch {
+    return {};
+  }
+}
+
 function NewCoach() {
   const [phase, setPhase] = useState(0);
   const [selectedRoleArea, setSelectedRoleArea] = useState(null);
-  const [progress, setProgress] = useState({});
+  const [progress, setProgress] = useState(loadOnboardingProgress);
   const selected = newCoachPhases[phase];
 
   const selectedPhaseItems = selected.groups.flatMap((group) => group.items);
@@ -286,6 +304,12 @@ function NewCoach() {
     }));
   };
 
+  const resetProgress = () => {
+    const confirmed = window.confirm("Vill du återställa din lokalt sparade progress?");
+    if (!confirmed) return;
+    setProgress({});
+  };
+
   useEffect(() => {
     if (!selectedRoleArea) return undefined;
     const onKeyDown = (event) => {
@@ -294,6 +318,32 @@ function NewCoach() {
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [selectedRoleArea]);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+
+    try {
+      const saved = window.localStorage.getItem(USER_STATE_STORAGE_KEY);
+      let currentState = {};
+
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed && typeof parsed === "object") currentState = parsed;
+      }
+
+      const nextState = {
+        version: 1,
+        favorites: [],
+        activeExperiment: null,
+        ...currentState,
+        onboardingProgress: progress,
+      };
+
+      window.localStorage.setItem(USER_STATE_STORAGE_KEY, JSON.stringify(nextState));
+    } catch {
+      // Checklistan ska fortsätta fungera även om webbläsaren blockerar lokal lagring.
+    }
+  }, [progress]);
 
   return <div className="space-y-8">
     <section className="rounded-3xl bg-violet-50 p-7 ring-1 ring-violet-100">
@@ -345,6 +395,15 @@ function NewCoach() {
           </div>
         </div>
         <div className="mt-6 grid gap-6 md:grid-cols-2">{selected.groups.map((group) => <div key={group.title}><h4 className="font-black">{group.title}</h4><div className="mt-3 space-y-1">{group.items.map((item) => <label key={item.id} className="flex cursor-pointer items-start gap-3 rounded-xl p-2 transition hover:bg-violet-50"><input type="checkbox" checked={Boolean(progress[item.id])} onChange={() => toggleProgress(item.id)} className="mt-1 h-5 w-5 shrink-0 accent-violet-600" /><span className={`text-sm leading-6 ${progress[item.id] ? "text-slate-400" : "text-slate-700"}`}>{item.text}</span></label>)}</div></div>)}</div>
+      </div>
+      <div className="mt-5 text-right">
+        <button
+          type="button"
+          onClick={resetProgress}
+          className="text-sm font-bold text-slate-500 underline decoration-slate-300 underline-offset-4 transition hover:text-red-600"
+        >
+          Återställ min progress
+        </button>
       </div>
     </section>
 
