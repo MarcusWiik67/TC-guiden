@@ -61,21 +61,21 @@ const roleAreas = [
 
 const newCoachPhases = [
   { title: "0–30 dagar", icon: "🌱", subtitle: "Förstå och lär känna", groups: [
-    { title: "Teamet", items: ["Lär känna teammedlemmarna", "Prata om deras förväntningar på dig", "Förstå vad teamet tycker fungerar bra", "Fånga utmaningar teamet själva ser", "Förstå ansvar och kompetens i teamet", "Lär dig hur teamet kommunicerar"] },
-    { title: "Uppdraget", items: ["Förstå teamets uppdrag och mål", "Förstå vilka användare teamet skapar värde för", "Lär känna Produktägaren", "Identifiera intressenter", "Identifiera beroenden", "Sätt dig in i backlogg och prioritering"] },
-    { title: "Arbetssättet", items: ["Observera Daily Scrum", "Delta i Sprint Planning", "Se hur Refinement fungerar", "Observera Sprint Review", "Observera Sprint Retrospective", "Förstå hur arbete kommer in i teamet", "Se hur hinder hanteras", "Undersök om retro-actions följs upp"] },
+    { title: "Teamet", items: [{ id: "0-30-team-01-lar-kanna-teammedlemmarna", text: "Lär känna teammedlemmarna" }, { id: "0-30-team-02-prata-om-deras-forvantningar-pa-dig", text: "Prata om deras förväntningar på dig" }, { id: "0-30-team-03-forsta-vad-teamet-tycker-fungerar-br", text: "Förstå vad teamet tycker fungerar bra" }, { id: "0-30-team-04-fanga-utmaningar-teamet-sjalva-ser", text: "Fånga utmaningar teamet själva ser" }, { id: "0-30-team-05-forsta-ansvar-och-kompetens-i-teamet", text: "Förstå ansvar och kompetens i teamet" }, { id: "0-30-team-06-lar-dig-hur-teamet-kommunicerar", text: "Lär dig hur teamet kommunicerar" }] },
+    { title: "Uppdraget", items: [{ id: "0-30-mission-01-forsta-teamets-uppdrag-och-mal", text: "Förstå teamets uppdrag och mål" }, { id: "0-30-mission-02-forsta-vilka-anvandare-teamet-skapar", text: "Förstå vilka användare teamet skapar värde för" }, { id: "0-30-mission-03-lar-kanna-produktagaren", text: "Lär känna Produktägaren" }, { id: "0-30-mission-04-identifiera-intressenter", text: "Identifiera intressenter" }, { id: "0-30-mission-05-identifiera-beroenden", text: "Identifiera beroenden" }, { id: "0-30-mission-06-satt-dig-in-i-backlogg-och-prioriter", text: "Sätt dig in i backlogg och prioritering" }] },
+    { title: "Arbetssättet", items: [{ id: "0-30-ways-01-observera-daily-scrum", text: "Observera Daily Scrum" }, { id: "0-30-ways-02-delta-i-sprint-planning", text: "Delta i Sprint Planning" }, { id: "0-30-ways-03-se-hur-refinement-fungerar", text: "Se hur Refinement fungerar" }, { id: "0-30-ways-04-observera-sprint-review", text: "Observera Sprint Review" }, { id: "0-30-ways-05-observera-sprint-retrospective", text: "Observera Sprint Retrospective" }, { id: "0-30-ways-06-forsta-hur-arbete-kommer-in-i-teamet", text: "Förstå hur arbete kommer in i teamet" }, { id: "0-30-ways-07-se-hur-hinder-hanteras", text: "Se hur hinder hanteras" }, { id: "0-30-ways-08-undersok-om-retro-actions-foljs-upp", text: "Undersök om retro-actions följs upp" }] },
   ]},
   { title: "30–60 dagar", icon: "🔍", subtitle: "Skapa en nulägesbild", groups: [
-    { title: "Reflektera", items: ["Vad fungerar riktigt bra?", "Vilka utmaningar återkommer?", "Hur självgående är teamet?", "Tar teamet gemensamt ansvar?", "Är mandat otydliga?", "Finns flaskhalsar?", "Hur fungerar samarbetet med Produktägaren?", "Hur fungerar kommunikationen?", "Ger ceremonierna rätt värde?"] },
-    { title: "Stäm av med teamet", items: ["Dela vad som fungerar bra", "Dela mönster som skaver", "Fråga om teamet känner igen bilden", "Be teamet komplettera", "Välj 1–2 utvecklingsområden", "Bestäm hur ni följer upp"] },
+    { title: "Reflektera", items: [{ id: "30-60-reflect-01-vad-fungerar-riktigt-bra", text: "Vad fungerar riktigt bra?" }, { id: "30-60-reflect-02-vilka-utmaningar-aterkommer", text: "Vilka utmaningar återkommer?" }, { id: "30-60-reflect-03-hur-sjalvgaende-ar-teamet", text: "Hur självgående är teamet?" }, { id: "30-60-reflect-04-tar-teamet-gemensamt-ansvar", text: "Tar teamet gemensamt ansvar?" }, { id: "30-60-reflect-05-ar-mandat-otydliga", text: "Är mandat otydliga?" }, { id: "30-60-reflect-06-finns-flaskhalsar", text: "Finns flaskhalsar?" }, { id: "30-60-reflect-07-hur-fungerar-samarbetet-med-produkta", text: "Hur fungerar samarbetet med Produktägaren?" }, { id: "30-60-reflect-08-hur-fungerar-kommunikationen", text: "Hur fungerar kommunikationen?" }, { id: "30-60-reflect-09-ger-ceremonierna-ratt-varde", text: "Ger ceremonierna rätt värde?" }] },
+    { title: "Stäm av med teamet", items: [{ id: "30-60-align-01-dela-vad-som-fungerar-bra", text: "Dela vad som fungerar bra" }, { id: "30-60-align-02-dela-monster-som-skaver", text: "Dela mönster som skaver" }, { id: "30-60-align-03-fraga-om-teamet-kanner-igen-bilden", text: "Fråga om teamet känner igen bilden" }, { id: "30-60-align-04-be-teamet-komplettera", text: "Be teamet komplettera" }, { id: "30-60-align-05-valj-1-2-utvecklingsomraden", text: "Välj 1–2 utvecklingsområden" }, { id: "30-60-align-06-bestam-hur-ni-foljer-upp", text: "Bestäm hur ni följer upp" }] },
   ]},
   { title: "60–90 dagar", icon: "🧪", subtitle: "Coacha förändring", groups: [
-    { title: "Experiment", items: ["Välj 1–2 förbättringsområden", "Formulera ett experiment", "Bestäm uppföljning", "Testa en ny faciliteringsmetod", "Följ upp effekten", "Justera det som inte fungerar"] },
-    { title: "Självledarskap", items: ["Fråga efter teamets lösning först", "Låt teamet facilitera Daily", "Låt teamet äga retro-actions", "Synliggör beslut teamet kan fatta", "Sluta göra en sak teamet kan ta över", "Uppmuntra teamet att hantera hinder"] },
+    { title: "Experiment", items: [{ id: "60-90-experiment-01-valj-1-2-forbattringsomraden", text: "Välj 1–2 förbättringsområden" }, { id: "60-90-experiment-02-formulera-ett-experiment", text: "Formulera ett experiment" }, { id: "60-90-experiment-03-bestam-uppfoljning", text: "Bestäm uppföljning" }, { id: "60-90-experiment-04-testa-en-ny-faciliteringsmetod", text: "Testa en ny faciliteringsmetod" }, { id: "60-90-experiment-05-folj-upp-effekten", text: "Följ upp effekten" }, { id: "60-90-experiment-06-justera-det-som-inte-fungerar", text: "Justera det som inte fungerar" }] },
+    { title: "Självledarskap", items: [{ id: "60-90-self-01-fraga-efter-teamets-losning-forst", text: "Fråga efter teamets lösning först" }, { id: "60-90-self-02-lat-teamet-facilitera-daily", text: "Låt teamet facilitera Daily" }, { id: "60-90-self-03-lat-teamet-aga-retro-actions", text: "Låt teamet äga retro-actions" }, { id: "60-90-self-04-synliggor-beslut-teamet-kan-fatta", text: "Synliggör beslut teamet kan fatta" }, { id: "60-90-self-05-sluta-gora-en-sak-teamet-kan-ta-over", text: "Sluta göra en sak teamet kan ta över" }, { id: "60-90-self-06-uppmuntra-teamet-att-hantera-hinder", text: "Uppmuntra teamet att hantera hinder" }] },
   ]},
   { title: "90+ dagar", icon: "🚀", subtitle: "Vad kan jag sluta göra?", groups: [
-    { title: "Självledarskap", items: ["Kan teamet köra Daily utan dig?", "Driver teamet egna förbättringar?", "Följer teamet upp retro-actions?", "Tar teamet gemensamt ansvar?", "Anpassar teamet sitt arbetssätt?", "Går beslut via dig i onödan?"] },
-    { title: "Din utveckling", items: ["Vad behöver teamet mest från dig nu?", "Vad kan teamet göra själva?", "Vilka hinder behöver lyftas externt?", "Hur utvecklar du samarbetet med Produktägaren?", "Vilken coachningsförmåga vill du utveckla?", "Be teamet om feedback på ditt TC-stöd"] },
+    { title: "Självledarskap", items: [{ id: "90-plus-self-01-kan-teamet-kora-daily-utan-dig", text: "Kan teamet köra Daily utan dig?" }, { id: "90-plus-self-02-driver-teamet-egna-forbattringar", text: "Driver teamet egna förbättringar?" }, { id: "90-plus-self-03-foljer-teamet-upp-retro-actions", text: "Följer teamet upp retro-actions?" }, { id: "90-plus-self-04-tar-teamet-gemensamt-ansvar", text: "Tar teamet gemensamt ansvar?" }, { id: "90-plus-self-05-anpassar-teamet-sitt-arbetssatt", text: "Anpassar teamet sitt arbetssätt?" }, { id: "90-plus-self-06-gar-beslut-via-dig-i-onodan", text: "Går beslut via dig i onödan?" }] },
+    { title: "Din utveckling", items: [{ id: "90-plus-development-01-vad-behover-teamet-mest-fran-dig-nu", text: "Vad behöver teamet mest från dig nu?" }, { id: "90-plus-development-02-vad-kan-teamet-gora-sjalva", text: "Vad kan teamet göra själva?" }, { id: "90-plus-development-03-vilka-hinder-behover-lyftas-externt", text: "Vilka hinder behöver lyftas externt?" }, { id: "90-plus-development-04-hur-utvecklar-du-samarbetet-med-prod", text: "Hur utvecklar du samarbetet med Produktägaren?" }, { id: "90-plus-development-05-vilken-coachningsformaga-vill-du-utv", text: "Vilken coachningsförmåga vill du utveckla?" }, { id: "90-plus-development-06-be-teamet-om-feedback-pa-ditt-tc-sto", text: "Be teamet om feedback på ditt TC-stöd" }] },
   ]},
 ];
 
@@ -271,7 +271,20 @@ function Home({ onOpen }) {
 function NewCoach() {
   const [phase, setPhase] = useState(0);
   const [selectedRoleArea, setSelectedRoleArea] = useState(null);
+  const [progress, setProgress] = useState({});
   const selected = newCoachPhases[phase];
+
+  const selectedPhaseItems = selected.groups.flatMap((group) => group.items);
+  const selectedCompleted = selectedPhaseItems.filter((item) => progress[item.id]).length;
+  const selectedTotal = selectedPhaseItems.length;
+  const selectedPercent = selectedTotal === 0 ? 0 : Math.round((selectedCompleted / selectedTotal) * 100);
+
+  const toggleProgress = (itemId) => {
+    setProgress((current) => ({
+      ...current,
+      [itemId]: !current[itemId],
+    }));
+  };
 
   useEffect(() => {
     if (!selectedRoleArea) return undefined;
@@ -322,7 +335,16 @@ function NewCoach() {
       <div className="mt-5 grid grid-cols-4 gap-3">{newCoachPhases.map((item, i) => <button key={item.title} onClick={() => setPhase(i)} className={`rounded-2xl border p-4 text-left transition ${phase === i ? "border-violet-500 bg-violet-600 text-white shadow-md" : "border-slate-200 bg-white hover:border-violet-300"}`}><span className="text-2xl">{item.icon}</span><b className="mt-2 block">{item.title}</b><span className={`text-xs ${phase === i ? "text-white/75" : "text-slate-500"}`}>{item.subtitle}</span></button>)}</div>
       <div className="mt-6 rounded-3xl bg-white p-6 ring-1 ring-slate-200">
         <div className="flex items-center gap-3"><span className="text-3xl">{selected.icon}</span><div><p className="text-xs font-black uppercase tracking-[0.2em] text-violet-600">Aktiv fas</p><h3 className="text-xl font-black">{selected.title} · {selected.subtitle}</h3></div></div>
-        <div className="mt-6 grid gap-6 md:grid-cols-2">{selected.groups.map((group) => <div key={group.title}><h4 className="font-black">{group.title}</h4><ul className="mt-3 space-y-2">{group.items.map((item) => <li key={item} className="flex gap-3 text-sm leading-6 text-slate-600"><span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-violet-400" />{item}</li>)}</ul></div>)}</div>
+        <div className="mt-5 rounded-2xl bg-violet-50 p-4 ring-1 ring-violet-100">
+          <div className="flex items-center justify-between gap-4">
+            <span className="font-bold">{selectedCompleted} av {selectedTotal} utforskade</span>
+            <span className="text-sm font-black text-violet-700">{selectedPercent} %</span>
+          </div>
+          <div className="mt-3 h-2 overflow-hidden rounded-full bg-violet-100">
+            <div className="h-full rounded-full bg-violet-600 transition-all duration-300" style={{ width: `${selectedPercent}%` }} />
+          </div>
+        </div>
+        <div className="mt-6 grid gap-6 md:grid-cols-2">{selected.groups.map((group) => <div key={group.title}><h4 className="font-black">{group.title}</h4><div className="mt-3 space-y-1">{group.items.map((item) => <label key={item.id} className="flex cursor-pointer items-start gap-3 rounded-xl p-2 transition hover:bg-violet-50"><input type="checkbox" checked={Boolean(progress[item.id])} onChange={() => toggleProgress(item.id)} className="mt-1 h-5 w-5 shrink-0 accent-violet-600" /><span className={`text-sm leading-6 ${progress[item.id] ? "text-slate-400" : "text-slate-700"}`}>{item.text}</span></label>)}</div></div>)}</div>
       </div>
     </section>
 
