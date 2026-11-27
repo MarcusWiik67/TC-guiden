@@ -1,5 +1,5 @@
-import React, { useMemo, useState } from "react";
-import { ArrowLeft, Sparkles } from "lucide-react";
+import React, { useEffect, useMemo, useState } from "react";
+import { ArrowLeft, Sparkles, X } from "lucide-react";
 
 const pages = [
   { id: "new", icon: "🌱", title: "Ny som Team Coach", text: "Stöd för din första tid i rollen.", accent: "bg-violet-500" },
@@ -9,12 +9,54 @@ const pages = [
 ];
 
 const roleAreas = [
-  ["Coacha och utveckla", "Stärk samarbete, kvalitet, tvärfunktionalitet, självledarskap och ansvarstagande."],
-  ["Optimera flödet", "Synliggör hinder och hjälp teamet förbättra arbetsflödet."],
-  ["Kontinuerlig förbättring", "Skapa lärande genom retrospektiv, feedback och reflektion."],
-  ["Transparens", "Hjälp teamet följa mål och synliggöra framsteg för lärande och beslut."],
-  ["Stötta och samverka", "Arbeta nära Produktägare, andra Team Coaches och relevanta intressenter."],
-  ["Ceremonier", "Etablera nödvändiga möten och facilitera bara i den mån det behövs."],
+  {
+    title: "Coacha och utveckla",
+    summary: "Stärk samarbete, kvalitet, tvärfunktionalitet, självledarskap och ansvarstagande.",
+    description: "Hjälp teamet utveckla sin egen förmåga att lösa problem, samarbeta och fatta beslut. Målet är inte att Team Coachen ska bli bättre på att styra teamet, utan att teamet successivt behöver mindre styrning.",
+    actions: ["Ställ frågor innan du föreslår lösningar.", "Hjälp teamet tydliggöra mandat och ansvar.", "Synliggör när beslut i onödan går via Team Coachen.", "Uppmuntra kunskapsdelning, pararbete och swarming.", "Ge teamet möjlighet att själva facilitera och fatta beslut."],
+    questions: ["Vad tycker ni att vi ska göra?", "Vad kan teamet lösa själva?", "Vad behöver ni från mig?"],
+    watchOut: "Att coachning övergår i att du själv löser problemen."
+  },
+  {
+    title: "Optimera flödet",
+    summary: "Synliggör hinder och hjälp teamet förbättra arbetsflödet.",
+    description: "Hjälp teamet förstå hur arbetet faktiskt rör sig från behov till färdigt värde, och vad som bromsar flödet.",
+    actions: ["Synliggör pågående arbete.", "Uppmärksamma blockers.", "Identifiera beroenden och väntetider.", "Hjälp teamet avsluta innan nytt arbete startas.", "Synliggör återkommande oplanerat arbete."],
+    questions: ["Vad är närmast klart?", "Vad står still just nu?", "Vad kan vi sluta starta?", "Var väntar arbete längst?"],
+    watchOut: "Att optimera för att alla ska vara upptagna istället för att värde faktiskt blir klart."
+  },
+  {
+    title: "Kontinuerlig förbättring",
+    summary: "Skapa lärande genom retrospektiv, feedback och reflektion.",
+    description: "Hjälp teamet bygga en vana där arbetssättet regelbundet granskas, små förändringar testas och resultaten följs upp.",
+    actions: ["Följ upp tidigare retro-actions.", "Hjälp teamet formulera små experiment.", "Efterfråga vad teamet faktiskt lärde sig.", "Använd observationer och data istället för enbart magkänsla.", "Begränsa antalet samtidiga förbättringar.", "Använd flödet: Problem → Hypotes → Experiment → Observation → Lärande → Anpassning."],
+    questions: ["Vad är den minsta förändringen vi kan testa nästa Sprint?", "Hur kommer vi märka om experimentet hjälper?"],
+    watchOut: "Retrospektiv som producerar nya actions varje gång men aldrig följer upp dem."
+  },
+  {
+    title: "Transparens",
+    summary: "Hjälp teamet följa mål och synliggöra framsteg för lärande och beslut.",
+    description: "Gör mål, arbete, hinder och framsteg tillräckligt synliga för att teamet ska kunna fatta bra beslut.",
+    actions: ["Gör Sprintmålet synligt.", "Knyt arbetet till Produktmålet.", "Synliggör pågående arbete och blockers.", "Visa beroenden och oplanerat arbete.", "Gör förbättringsexperiment och beslut synliga."],
+    questions: ["Vad behöver teamet kunna se för att själva fatta det här beslutet?", "Är det här tydligt för alla eller bara för några få?"],
+    watchOut: "Att transparens blir rapportering uppåt istället för information som hjälper teamet fatta beslut."
+  },
+  {
+    title: "Stötta och samverka",
+    summary: "Arbeta nära Produktägare, andra Team Coaches och relevanta intressenter.",
+    description: "Teamets förutsättningar slutar inte vid teamgränsen. Hjälp till att få samarbetet runt teamet att fungera utan att själv bli permanent mellanhand.",
+    actions: ["Synliggör beroenden tidigt.", "Hjälp Produktägare och team skapa gemensam förståelse.", "Samverka med andra Team Coaches och RTE när det behövs.", "Lyft systemiska hinder som teamet inte kan lösa självt.", "Skapa direktkontakt mellan team, verksamhetsrepresentanter och intressenter."],
+    questions: ["Behöver jag lösa detta åt teamet, eller behöver jag hjälpa rätt personer att prata med varandra?", "Vem behöver egentligen prata direkt med vem?"],
+    watchOut: "Att Team Coachen blir permanent mellanhand för all kommunikation och alla beroenden."
+  },
+  {
+    title: "Ceremonier",
+    summary: "Etablera nödvändiga möten och facilitera bara i den mån det behövs.",
+    description: "Din uppgift är inte att permanent leda alla teamets möten. Hjälp teamet förstå varför eventet finns, skapa ett fungerande upplägg och successivt ta mer ansvar själva.",
+    actions: ["Tydliggör varför eventet finns.", "Anpassa faciliteringen efter teamets behov.", "Observera deltagande och interaktion.", "Testa olika faciliteringstekniker.", "Låt teammedlemmar successivt ta över faciliteringen.", "Reflektera efteråt över om mötet gav önskat värde."],
+    questions: ["Om jag inte hade varit här, hade teamet kunnat göra detta själva?", "Vad behöver teamet ta över nästa gång?"],
+    watchOut: "Att Team Coachen blir permanent mötesledare."
+  }
 ];
 
 const newCoachPhases = [
@@ -228,17 +270,43 @@ function Home({ onOpen }) {
 
 function NewCoach() {
   const [phase, setPhase] = useState(0);
+  const [selectedRoleArea, setSelectedRoleArea] = useState(null);
   const selected = newCoachPhases[phase];
+
+  useEffect(() => {
+    if (!selectedRoleArea) return undefined;
+    const onKeyDown = (event) => {
+      if (event.key === "Escape") setSelectedRoleArea(null);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [selectedRoleArea]);
+
   return <div className="space-y-8">
     <section className="rounded-3xl bg-violet-50 p-7 ring-1 ring-violet-100">
       <p className="text-xs font-black uppercase tracking-[0.2em] text-violet-700">Kom igång</p>
       <h2 className="mt-2 text-2xl font-black">Välkommen till rollen</h2>
       <p className="mt-3 max-w-3xl text-sm leading-7 text-slate-600">Som Team Coach hjälper du teamet att lyckas genom facilitering, coachning och kontinuerlig förbättring. Rollen handlar mindre om att ge svar och mer om att skapa förutsättningar för att teamet själva ska hitta lösningar, utvecklas och nå sina mål.</p>
     </section>
+
     <section>
       <SectionTitle label="Ditt uppdrag" title="Rollen i praktiken" />
-      <div className="mt-5 grid gap-5 md:grid-cols-2">{roleAreas.map((area, i) => <div key={area[0]} className="rounded-2xl bg-white p-5 ring-1 ring-slate-200"><div className="flex gap-4"><span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-violet-100 font-black text-violet-700">{i + 1}</span><div><h3 className="font-black">{area[0]}</h3><p className="mt-1 text-sm leading-6 text-slate-600">{area[1]}</p></div></div></div>)}</div>
+      <p className="mt-2 text-sm text-slate-500">Klicka på ett område för en praktisk fördjupning.</p>
+      <div className="mt-5 grid gap-5 md:grid-cols-2">
+        {roleAreas.map((area, i) => <button
+          type="button"
+          key={area.title}
+          onClick={() => setSelectedRoleArea({ ...area, index: i })}
+          className="cursor-pointer rounded-2xl border border-slate-200 bg-white p-5 text-left shadow-sm transition-all duration-200 hover:-translate-y-1 hover:border-violet-400 hover:bg-violet-50/40 hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-violet-500"
+        >
+          <div className="flex gap-4">
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-violet-100 font-black text-violet-700">{i + 1}</span>
+            <div><h3 className="font-black">{area.title}</h3><p className="mt-1 text-sm leading-6 text-slate-600">{area.summary}</p></div>
+          </div>
+        </button>)}
+      </div>
     </section>
+
     <section className="rounded-3xl bg-slate-900 p-7 text-white">
       <p className="text-xs font-black uppercase tracking-[0.2em] text-violet-300">Bra gränsdragning</p>
       <h2 className="mt-2 text-2xl font-black">Vad rollen inte är</h2>
@@ -247,6 +315,7 @@ function NewCoach() {
         <div className="rounded-2xl bg-white/10 p-5"><h3 className="font-black">📝 Du är inte teamets sekreterare</h3><p className="mt-2 text-sm leading-6 text-slate-300">Du ska inte permanent skriva alla anteckningar, uppdatera tavlan, skapa alla möten eller påminna alla om vad de lovat.</p></div>
       </div>
     </section>
+
     <section>
       <SectionTitle label="Din utveckling" title="Din första tid i rollen" />
       <p className="mt-2 text-sm text-slate-500">Välj en fas för att se vad som är relevant att fokusera på just då.</p>
@@ -256,6 +325,33 @@ function NewCoach() {
         <div className="mt-6 grid gap-6 md:grid-cols-2">{selected.groups.map((group) => <div key={group.title}><h4 className="font-black">{group.title}</h4><ul className="mt-3 space-y-2">{group.items.map((item) => <li key={item} className="flex gap-3 text-sm leading-6 text-slate-600"><span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-violet-400" />{item}</li>)}</ul></div>)}</div>
       </div>
     </section>
+
+    {selectedRoleArea ? <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/45 p-4 backdrop-blur-[2px]"
+      onMouseDown={() => setSelectedRoleArea(null)}
+    >
+      <section
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="role-area-modal-title"
+        className="max-h-[88vh] w-full max-w-2xl overflow-y-auto rounded-3xl bg-white p-6 shadow-2xl sm:p-8"
+        onMouseDown={(event) => event.stopPropagation()}
+      >
+        <div className="flex items-start justify-between gap-4">
+          <div className="flex gap-4">
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-violet-100 font-black text-violet-700">{selectedRoleArea.index + 1}</span>
+            <div><p className="text-xs font-black uppercase tracking-[0.2em] text-violet-600">Rollen i praktiken</p><h2 id="role-area-modal-title" className="mt-1 text-2xl font-black">{selectedRoleArea.title}</h2></div>
+          </div>
+          <button type="button" onClick={() => setSelectedRoleArea(null)} className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-slate-100 text-slate-600 transition hover:bg-slate-200 hover:text-slate-900" aria-label="Stäng fördjupning"><X className="h-5 w-5" /></button>
+        </div>
+        <div className="mt-7 space-y-6">
+          <section><h3 className="font-black">Vad innebär det?</h3><p className="mt-2 text-sm leading-7 text-slate-700">{selectedRoleArea.description}</p></section>
+          <section className="rounded-2xl bg-violet-50 p-5 ring-1 ring-violet-100"><h3 className="font-black">I praktiken kan du</h3><ul className="mt-3 space-y-2">{selectedRoleArea.actions.map((action) => <li key={action} className="flex gap-3 text-sm leading-6 text-slate-700"><span className="font-black text-violet-600">✓</span>{action}</li>)}</ul></section>
+          <section className="rounded-2xl bg-teal-50 p-5 ring-1 ring-teal-100"><h3 className="font-black">💬 Bra frågor att ställa</h3><ul className="mt-3 space-y-2">{selectedRoleArea.questions.map((question) => <li key={question} className="text-sm font-medium leading-6 text-slate-700">“{question}”</li>)}</ul></section>
+          <section className="rounded-2xl bg-amber-50 p-5 ring-1 ring-amber-200"><h3 className="font-black">⚠️ Se upp för</h3><p className="mt-2 text-sm leading-7 text-slate-700">{selectedRoleArea.watchOut}</p></section>
+        </div>
+      </section>
+    </div> : null}
   </div>;
 }
 
