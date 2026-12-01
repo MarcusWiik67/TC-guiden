@@ -222,18 +222,21 @@ const myths = [
 
 export default function App() {
   const [view, setView] = useState("home");
+  const [favoriteVersion, setFavoriteVersion] = useState(0);
+  const favorites = loadFavorites();
+  const refreshFavorites = () => setFavoriteVersion((value) => value + 1);
   const page = pages.find((p) => p.id === view);
   const goHome = () => setView("home");
   return <div className="min-h-screen bg-slate-50 text-slate-900">
     <Header onHome={goHome} />
     <main className="mx-auto max-w-6xl px-5 py-9">
       {view !== "home" && <BackButton onClick={goHome} />}
-      {view === "home" ? <Home onOpen={setView} /> : <div className="space-y-8">
+      {view === "home" ? <Home onOpen={setView} favorites={favorites} /> : <div className="space-y-8">
         <Hero title={`${page.icon} ${page.title}`} text={page.text} />
         {view === "new" && <NewCoach />}
-        {view === "ceremonies" && <CeremonyGuide />}
-        {view === "problems" && <ProblemContent />}
-        {view === "compass" && <Compass />}
+        {view === "ceremonies" && <CeremonyGuide onFavoritesChange={refreshFavorites} />}
+        {view === "problems" && <ProblemContent onFavoritesChange={refreshFavorites} />}
+        {view === "compass" && <Compass onFavoritesChange={refreshFavorites} />}
       </div>}
     </main>
   </div>;
@@ -251,9 +254,14 @@ function Header({ onHome }) {
   </header>;
 }
 
-function Home({ onOpen }) {
+function Home({ onOpen, favorites }) {
+  const favoriteItems = favorites.map(resolveFavorite).filter(Boolean);
   return <div className="space-y-8">
     <Hero title="Vad behöver du hjälp med idag?" text="Praktiskt stöd för att facilitera, coacha och hjälpa teamet bli mer självledande." />
+    {favoriteItems.length > 0 && <section className="rounded-3xl bg-white p-6 ring-1 ring-slate-200">
+      <div className="flex items-center justify-between gap-4"><div><p className="text-xs font-black uppercase tracking-[0.2em] text-amber-600">Snabbvägar</p><h2 className="mt-1 text-2xl font-black">⭐ Mina favoriter</h2></div><span className="rounded-full bg-amber-50 px-3 py-1 text-xs font-black text-amber-700">{favoriteItems.length}</span></div>
+      <div className="mt-5 grid gap-3 md:grid-cols-2">{favoriteItems.map((item) => <button key={item.favoriteId} type="button" onClick={() => onOpen(item.view)} className="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-left transition hover:-translate-y-0.5 hover:border-amber-300 hover:bg-amber-50 hover:shadow-sm"><div className="flex items-center gap-3"><span className="text-xl">{item.icon}</span><div><p className="font-black">{item.title}</p><p className="mt-1 text-xs text-slate-500">{item.area}</p></div></div></button>)}</div>
+    </section>}
     <section className="grid gap-5 md:grid-cols-2">
       {pages.map((p) => <button key={p.id} onClick={() => onOpen(p.id)} className="group relative min-h-48 overflow-hidden rounded-[2rem] border border-slate-200 bg-white p-6 text-left shadow-sm transition-all duration-200 hover:-translate-y-1 hover:border-violet-300 hover:shadow-xl focus:outline-none focus:ring-2 focus:ring-violet-500">
         <div className={`absolute inset-x-0 top-0 h-1.5 ${p.accent}`} />
@@ -436,7 +444,7 @@ function NewCoach() {
   </div>;
 }
 
-function CeremonyGuide() {
+function CeremonyGuide({ onFavoritesChange }) {
   const [selected, setSelected] = useState(null);
   const [tab, setTab] = useState("guide");
   const [step, setStep] = useState(0);
@@ -447,7 +455,7 @@ function CeremonyGuide() {
   return <section className="space-y-6">
     <BackButton onClick={() => setSelected(null)} label="Till Ceremoniguiden" />
     <div className="rounded-3xl bg-white p-7 ring-1 ring-slate-200">
-      <p className="text-xs font-black uppercase tracking-[0.2em] text-teal-700">{selected.time}</p><h2 className="mt-2 text-3xl font-black">{selected.icon} {selected.title}</h2><p className="mt-2 max-w-4xl text-sm leading-6 text-slate-600">{selected.purpose}</p>
+      <div className="flex flex-wrap items-start justify-between gap-4"><div><p className="text-xs font-black uppercase tracking-[0.2em] text-teal-700">{selected.time}</p><h2 className="mt-2 text-3xl font-black">{selected.icon} {selected.title}</h2></div><FavoriteButton id={`ceremony:${selected.id}`} onChange={onFavoritesChange} /></div><p className="mt-2 max-w-4xl text-sm leading-6 text-slate-600">{selected.purpose}</p>
       <div className="mt-7 flex gap-2 border-b border-slate-200"><button onClick={() => setTab("guide")} className={`border-b-2 px-4 py-3 text-sm font-black ${tab === "guide" ? "border-teal-600 text-teal-700" : "border-transparent text-slate-500"}`}>Om ceremonin</button><button onClick={() => setTab("runbook")} className={`border-b-2 px-4 py-3 text-sm font-black ${tab === "runbook" ? "border-teal-600 text-teal-700" : "border-transparent text-slate-500"}`}>Körschema</button></div>
       {tab === "guide" ? <div className="mt-7 space-y-5">
         <section className="rounded-2xl bg-violet-50 p-6 ring-1 ring-violet-100"><p className="text-xs font-black uppercase tracking-[0.2em] text-violet-700">Scrumguiden</p><h3 className="mt-2 text-xl font-black">Vad är {selected.title} till för?</h3><p className="mt-3 text-sm leading-7 text-slate-700">{selected.guide}</p><ul className="mt-5 grid gap-3 md:grid-cols-2">{selected.scrumGuide.map((text) => <li key={text} className="flex gap-3 rounded-xl bg-white p-4 text-sm leading-6 text-slate-700 ring-1 ring-violet-100"><span className="font-black text-violet-600">✓</span>{text}</li>)}</ul></section>
@@ -478,21 +486,50 @@ function RetroGenerator() {
   return <section className="rounded-2xl bg-violet-50 p-6 ring-1 ring-violet-100"><p className="text-xs font-black uppercase tracking-[0.2em] text-violet-700">Variation</p><h3 className="mt-2 text-xl font-black">🎲 Retrogeneratorn</h3><p className="mt-2 text-sm leading-6 text-slate-600">Slumpa fram ett komplett upplägg och anpassa frågorna efter teamets situation.</p><button onClick={generate} className="mt-4 rounded-xl bg-violet-700 px-5 py-3 font-bold text-white">Generera retro</button>{format && <div className="mt-5 rounded-2xl bg-white p-5 ring-1 ring-violet-100"><div className="flex flex-wrap items-start justify-between gap-3"><div><h4 className="text-lg font-black">{format.name}</h4><p className="mt-1 text-sm text-slate-600">{format.fit}</p></div><span className="rounded-full bg-violet-100 px-3 py-1 text-xs font-black text-violet-700">{format.time}</span></div><ol className="mt-5 space-y-3">{format.questions.map((q, i) => <li key={q} className="flex gap-3 text-sm leading-6 text-slate-700"><span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-violet-100 text-xs font-black text-violet-700">{i + 1}</span>{q}</li>)}</ol><div className="mt-5 rounded-xl bg-teal-50 p-4 text-sm text-slate-700 ring-1 ring-teal-100"><b>Avsluta med:</b> Vad testar vi nästa Sprint, vem tar första steget och när följer vi upp?</div></div>}</section>;
 }
 
-function ProblemContent() {
+function ProblemContent({ onFavoritesChange }) {
   const [selected, setSelected] = useState(null);
   const [filter, setFilter] = useState("Alla");
   const [researchOpen, setResearchOpen] = useState(false);
   const categories = useMemo(() => [...new Set(problems.map((p) => p.category))], []);
   const visible = filter === "Alla" ? problems : problems.filter((p) => p.category === filter);
-  if (selected) return <section><BackButton onClick={() => { setSelected(null); setResearchOpen(false); }} label="Till TC-akuten" /><div className="rounded-3xl bg-white p-7 ring-1 ring-slate-200"><span className="rounded-full bg-orange-100 px-3 py-1 text-xs font-black text-orange-700">{selected.icon} {selected.category}</span><h2 className="mt-4 text-3xl font-black">{selected.title}</h2><ProblemList title="🔎 Det här kan ligga bakom" items={selected.causes} /><ProblemList title="💬 Frågor att ställa" items={selected.questions} /><section className="mt-5 rounded-2xl bg-violet-50 p-6 ring-1 ring-violet-100"><p className="text-xs font-black uppercase tracking-[0.2em] text-violet-700">Experiment</p><h3 className="mt-2 text-xl font-black">🧪 Testa detta</h3><p className="mt-3 text-sm leading-7 text-slate-700">{selected.experiment}</p></section><section className="mt-5 rounded-2xl bg-teal-50 p-6 ring-1 ring-teal-100"><h3 className="font-black">👀 Håll utkik efter</h3><p className="mt-3 text-sm leading-7 text-slate-700">{selected.watch}</p></section>{selected.research && <section className="mt-5 overflow-hidden rounded-2xl border border-sky-200 bg-sky-50"><button onClick={() => setResearchOpen((v) => !v)} className="flex w-full items-center justify-between gap-4 p-6 text-left"><div><p className="text-xs font-black uppercase tracking-[0.2em] text-sky-700">Evidens & fördjupning</p><h3 className="mt-2 text-lg font-black">🔬 Forskningsperspektivet</h3></div><span className="rounded-full bg-white px-3 py-1 text-lg font-black text-sky-700 ring-1 ring-sky-200">{researchOpen ? "−" : "+"}</span></button>{researchOpen && <div className="border-t border-sky-200 px-6 pb-6 pt-5"><h4 className="font-black">Vad forskningen pekar på</h4><p className="mt-2 text-sm leading-7 text-slate-700">{selected.research.summary}</p><h4 className="mt-5 font-black">Vad betyder det i praktiken?</h4><p className="mt-2 text-sm leading-7 text-slate-700">{selected.research.practice}</p><div className="mt-5 rounded-xl bg-white p-5 ring-1 ring-sky-100"><h4 className="font-black">Referenser</h4><ul className="mt-3 space-y-3">{selected.research.sources.map((source) => <li key={source.url} className="text-sm leading-6"><a href={source.url} target="_blank" rel="noreferrer" className="font-bold text-sky-700 underline decoration-sky-300 underline-offset-2 hover:text-sky-900">{source.label}</a><p className="mt-1 text-xs text-slate-500">DOI / källa: {source.doi}</p></li>)}</ul></div></div>}</section>}</div></section>;
+  if (selected) return <section><BackButton onClick={() => { setSelected(null); setResearchOpen(false); }} label="Till TC-akuten" /><div className="rounded-3xl bg-white p-7 ring-1 ring-slate-200"><div className="flex flex-wrap items-start justify-between gap-4"><div><span className="rounded-full bg-orange-100 px-3 py-1 text-xs font-black text-orange-700">{selected.icon} {selected.category}</span><h2 className="mt-4 text-3xl font-black">{selected.title}</h2></div><FavoriteButton id={`problem:${selected.id}`} onChange={onFavoritesChange} /></div><ProblemList title="🔎 Det här kan ligga bakom" items={selected.causes} /><ProblemList title="💬 Frågor att ställa" items={selected.questions} /><section className="mt-5 rounded-2xl bg-violet-50 p-6 ring-1 ring-violet-100"><p className="text-xs font-black uppercase tracking-[0.2em] text-violet-700">Experiment</p><h3 className="mt-2 text-xl font-black">🧪 Testa detta</h3><p className="mt-3 text-sm leading-7 text-slate-700">{selected.experiment}</p></section><section className="mt-5 rounded-2xl bg-teal-50 p-6 ring-1 ring-teal-100"><h3 className="font-black">👀 Håll utkik efter</h3><p className="mt-3 text-sm leading-7 text-slate-700">{selected.watch}</p></section>{selected.research && <section className="mt-5 overflow-hidden rounded-2xl border border-sky-200 bg-sky-50"><button onClick={() => setResearchOpen((v) => !v)} className="flex w-full items-center justify-between gap-4 p-6 text-left"><div><p className="text-xs font-black uppercase tracking-[0.2em] text-sky-700">Evidens & fördjupning</p><h3 className="mt-2 text-lg font-black">🔬 Forskningsperspektivet</h3></div><span className="rounded-full bg-white px-3 py-1 text-lg font-black text-sky-700 ring-1 ring-sky-200">{researchOpen ? "−" : "+"}</span></button>{researchOpen && <div className="border-t border-sky-200 px-6 pb-6 pt-5"><h4 className="font-black">Vad forskningen pekar på</h4><p className="mt-2 text-sm leading-7 text-slate-700">{selected.research.summary}</p><h4 className="mt-5 font-black">Vad betyder det i praktiken?</h4><p className="mt-2 text-sm leading-7 text-slate-700">{selected.research.practice}</p><div className="mt-5 rounded-xl bg-white p-5 ring-1 ring-sky-100"><h4 className="font-black">Referenser</h4><ul className="mt-3 space-y-3">{selected.research.sources.map((source) => <li key={source.url} className="text-sm leading-6"><a href={source.url} target="_blank" rel="noreferrer" className="font-bold text-sky-700 underline decoration-sky-300 underline-offset-2 hover:text-sky-900">{source.label}</a><p className="mt-1 text-xs text-slate-500">DOI / källa: {source.doi}</p></li>)}</ul></div></div>}</section>}</div></section>;
   return <section className="space-y-8"><div><SectionTitle label="När något skaver" title="Vad behöver du hjälp med?" /><p className="mt-2 text-sm text-slate-500">Välj en situation för möjliga orsaker, coachande frågor och ett konkret experiment.</p><div className="mt-5 flex flex-wrap gap-2">{["Alla", ...categories].map((cat) => <button key={cat} onClick={() => setFilter(cat)} className={`rounded-full px-4 py-2 text-sm font-bold transition ${filter === cat ? "bg-orange-500 text-white shadow-sm" : "bg-white text-slate-600 ring-1 ring-slate-200 hover:ring-orange-300"}`}>{cat}</button>)}</div></div><div className="grid gap-4 md:grid-cols-2">{visible.map((p) => <button key={p.id} onClick={() => { setSelected(p); setResearchOpen(false); }} className="group relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-5 text-left shadow-sm transition-all duration-200 hover:-translate-y-1 hover:border-orange-300 hover:shadow-lg"><div className="absolute inset-y-0 left-0 w-1.5 bg-gradient-to-b from-orange-400 to-amber-500" /><div className="flex items-start gap-4 pl-2"><span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-orange-50 text-xl ring-1 ring-orange-100">{p.icon}</span><div className="min-w-0 flex-1"><div className="flex items-start justify-between gap-3"><h4 className="font-black tracking-tight">{p.title}</h4><span className="shrink-0 rounded-full bg-orange-50 px-3 py-1 text-xs font-black text-orange-700">Få stöd →</span></div><p className="mt-3 text-xs font-bold uppercase tracking-wide text-slate-400">{p.category}</p></div></div></button>)}</div><section className="rounded-2xl bg-slate-900 p-6 text-white"><h3 className="font-black">🚨 Är detta verkligen en TC-fråga?</h3><p className="mt-3 text-sm leading-7 text-slate-300">Personalärenden, rehabilitering, formella arbetsmiljöfrågor, allvarliga individkonflikter och beslut om bemanning ska inte lösas i TC-akuten. Ta frågan vidare till ansvarig chef.</p></section></section>;
 }
 
-function Compass() {
+function Compass({ onFavoritesChange }) {
   const [selected, setSelected] = useState(null);
   const [myth, setMyth] = useState(null);
-  if (selected) return <section><BackButton onClick={() => setSelected(null)} label="Till Scrum-kompassen" /><div className="rounded-3xl bg-white p-7 ring-1 ring-slate-200"><p className="text-xs font-black uppercase tracking-[0.2em] text-violet-700">Fördjupning</p><h2 className="mt-2 text-3xl font-black">{selected.icon} {selected.title}</h2><p className="mt-3 max-w-4xl text-sm leading-7 text-slate-600">{selected.intro}</p><div className="mt-7 grid gap-5 md:grid-cols-2">{selected.blocks.map((block) => <section key={block.title} className="rounded-2xl bg-slate-50 p-6 ring-1 ring-slate-200"><h3 className="font-black">{block.title}</h3><ul className="mt-4 space-y-3">{block.items.map((item) => <li key={item} className="flex gap-3 text-sm leading-6 text-slate-700"><span className="text-violet-500">●</span>{item}</li>)}</ul></section>)}</div><section className="mt-6 rounded-2xl bg-amber-50 p-6 ring-1 ring-amber-200"><h3 className="font-black">💡 Vanlig missuppfattning</h3><p className="mt-2 text-sm leading-7 text-slate-700">{selected.misconception}</p></section></div></section>;
+  if (selected) return <section><BackButton onClick={() => setSelected(null)} label="Till Scrum-kompassen" /><div className="rounded-3xl bg-white p-7 ring-1 ring-slate-200"><div className="flex flex-wrap items-start justify-between gap-4"><div><p className="text-xs font-black uppercase tracking-[0.2em] text-violet-700">Fördjupning</p><h2 className="mt-2 text-3xl font-black">{selected.icon} {selected.title}</h2></div><FavoriteButton id={`compass:${selected.id}`} onChange={onFavoritesChange} /></div><p className="mt-3 max-w-4xl text-sm leading-7 text-slate-600">{selected.intro}</p><div className="mt-7 grid gap-5 md:grid-cols-2">{selected.blocks.map((block) => <section key={block.title} className="rounded-2xl bg-slate-50 p-6 ring-1 ring-slate-200"><h3 className="font-black">{block.title}</h3><ul className="mt-4 space-y-3">{block.items.map((item) => <li key={item} className="flex gap-3 text-sm leading-6 text-slate-700"><span className="text-violet-500">●</span>{item}</li>)}</ul></section>)}</div><section className="mt-6 rounded-2xl bg-amber-50 p-6 ring-1 ring-amber-200"><h3 className="font-black">💡 Vanlig missuppfattning</h3><p className="mt-2 text-sm leading-7 text-slate-700">{selected.misconception}</p></section></div></section>;
   return <section className="space-y-10"><div><h2 className="text-2xl font-black">Scrum på djupet, utan att drunkna</h2><p className="mt-2 text-sm text-slate-500">Välj ett område för att förstå ansvar, samband och vanliga missuppfattningar.</p><div className="mt-5 grid gap-4 md:grid-cols-2">{compassSections.map((section, i) => <button key={section.id} onClick={() => setSelected(section)} className="group relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-6 text-left shadow-sm transition-all duration-200 hover:-translate-y-1 hover:border-violet-300 hover:shadow-lg"><div className={`absolute inset-y-0 left-0 w-1.5 ${["bg-indigo-500", "bg-teal-500", "bg-amber-500", "bg-violet-500"][i]}`} /><div className="flex items-start gap-4 pl-2"><span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-violet-50 text-2xl ring-1 ring-violet-100">{section.icon}</span><div className="min-w-0 flex-1"><div className="flex items-start justify-between gap-3"><h3 className="font-black tracking-tight">{section.title}</h3><span className="shrink-0 rounded-full bg-violet-50 px-3 py-1 text-xs font-black text-violet-700">Fördjupa →</span></div><p className="mt-3 text-sm leading-6 text-slate-600">{section.summary}</p></div></div></button>)}</div></div><section className="rounded-3xl bg-white p-7 ring-1 ring-slate-200"><p className="text-xs font-black uppercase tracking-[0.2em] text-teal-700">Helhetsbilden</p><h2 className="mt-2 text-2xl font-black">Hur hänger allt ihop?</h2><div className="mt-6 flex flex-col items-stretch gap-3">{["🎯 Produktmål", "📋 Product Backlog", "📅 Sprint Planning", "🎯 Sprintmål + Sprint Backlog", "🔨 Daily, utvecklingsarbete & refinement", "📦 Inkrement", "👀 Sprint Review", "🔁 Nya insikter tillbaka till Product Backlog"].map((s, index) => <React.Fragment key={s}><div className="rounded-2xl bg-teal-50 p-4 text-center font-bold ring-1 ring-teal-100">{s}</div>{index < 7 && <div className="text-center font-black text-teal-600">↓</div>}</React.Fragment>)}</div><div className="mt-5 rounded-2xl bg-violet-50 p-5 text-sm leading-7 text-slate-700 ring-1 ring-violet-100"><b>Parallellt:</b> Sprint Retrospective förbättrar hur Scrumteamet samarbetar och arbetar inför nästa Sprint.</div></section><section><p className="text-xs font-black uppercase tracking-[0.2em] text-orange-700">Sant eller falskt?</p><h2 className="mt-2 text-2xl font-black">Vanliga missuppfattningar</h2><div className="mt-5 space-y-3">{myths.map((item, index) => <button key={item.claim} onClick={() => setMyth(myth === index ? null : index)} className="w-full rounded-2xl bg-white p-5 text-left ring-1 ring-slate-200 transition hover:ring-orange-300"><div className="flex items-center justify-between gap-4"><h3 className="font-black">{item.claim}</h3><span className="text-orange-600">{myth === index ? "−" : "+"}</span></div>{myth === index && <p className="mt-4 border-t border-slate-200 pt-4 text-sm leading-7 text-slate-600">{item.answer}</p>}</button>)}</div></section></section>;
+}
+
+function getUserState() {
+  if (typeof window === "undefined") return { version: 1, onboardingProgress: {}, favorites: [], activeExperiment: null };
+  try {
+    const raw = window.localStorage.getItem(USER_STATE_STORAGE_KEY);
+    const parsed = raw ? JSON.parse(raw) : {};
+    return { version: 1, onboardingProgress: {}, favorites: [], activeExperiment: null, ...(parsed && typeof parsed === "object" ? parsed : {}) };
+  } catch { return { version: 1, onboardingProgress: {}, favorites: [], activeExperiment: null }; }
+}
+function loadFavorites() { const state = getUserState(); return Array.isArray(state.favorites) ? state.favorites : []; }
+function toggleFavorite(id) {
+  const state = getUserState();
+  const favorites = Array.isArray(state.favorites) ? state.favorites : [];
+  const next = favorites.includes(id) ? favorites.filter((item) => item !== id) : [...favorites, id];
+  try { window.localStorage.setItem(USER_STATE_STORAGE_KEY, JSON.stringify({ ...state, favorites: next })); } catch {}
+  return next;
+}
+function FavoriteButton({ id, onChange }) {
+  const [active, setActive] = useState(() => loadFavorites().includes(id));
+  const handleClick = () => { const next = toggleFavorite(id); setActive(next.includes(id)); onChange?.(); };
+  return <button type="button" onClick={handleClick} aria-pressed={active} className={`shrink-0 rounded-full px-4 py-2 text-sm font-black transition ${active ? "bg-amber-400 text-amber-950 shadow-sm" : "bg-slate-100 text-slate-600 hover:bg-amber-50 hover:text-amber-700"}`}>{active ? "★ Favorit" : "☆ Favorit"}</button>;
+}
+function resolveFavorite(id) {
+  const [type, itemId] = id.split(":");
+  if (type === "ceremony") { const item = ceremonies.find((entry) => entry.id === itemId); return item ? { favoriteId: id, icon: item.icon, title: item.title, area: "Ceremoniguiden", view: "ceremonies" } : null; }
+  if (type === "problem") { const item = problems.find((entry) => entry.id === itemId); return item ? { favoriteId: id, icon: item.icon, title: item.title, area: "TC-akuten", view: "problems" } : null; }
+  if (type === "compass") { const item = compassSections.find((entry) => entry.id === itemId); return item ? { favoriteId: id, icon: item.icon, title: item.title, area: "Scrum-kompassen", view: "compass" } : null; }
+  return null;
 }
 
 function CeremonyList({ title, items }) { return <section className="w-full rounded-2xl bg-white p-6 ring-1 ring-slate-200"><h3 className="font-black">{title}</h3><ol className="mt-4 space-y-3">{items.map((item, i) => <li key={item} className="flex gap-3 text-sm leading-6 text-slate-600"><span className="font-black text-violet-500">{i + 1}.</span>{item}</li>)}</ol></section>; }
