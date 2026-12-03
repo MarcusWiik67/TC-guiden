@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { ArrowLeft, Sparkles, X } from "lucide-react";
+import { ArrowLeft, Sparkles, X, CheckCircle2, ChevronDown, MessageCircle, MonitorPlay, ShieldAlert, Wrench } from "lucide-react";
 
 const pages = [
   { id: "new", icon: "🌱", title: "Ny som Team Coach", text: "Stöd för din första tid i rollen.", accent: "bg-violet-500" },
@@ -462,12 +462,45 @@ function CeremonyGuide({ onFavoritesChange }) {
         <CeremonyList title="Inför mötet" items={selected.before} />
         <CeremonyList title="Enkelt upplägg" items={selected.steps} />
         <CeremonyList title="Din roll som TC" items={selected.coach} />
+        {selected.id === "review" && <DemoTips />}
         <section className="rounded-2xl bg-amber-50 p-6 ring-1 ring-amber-200"><h3 className="font-black">🚑 När det kör fast</h3><p className="mt-3 text-sm leading-7 text-slate-700">{selected.rescue}</p></section>
         {selected.id === "retro" && <RetroGenerator />}
       </div> : <div className="mt-7">
         {step >= selected.runbook.length ? <section className="rounded-2xl bg-teal-50 p-6 ring-1 ring-teal-200"><h3 className="text-xl font-black">✅ Körschemat är klart</h3><p className="mt-2 text-sm leading-6 text-slate-600">Sammanfatta beslut, förbättring, ägarskap och uppföljning innan mötet avslutas.</p><button onClick={() => { setStep(0); setChecked(false); }} className="mt-4 rounded-xl bg-teal-700 px-4 py-2 font-bold text-white">Börja om</button></section> : <section className="rounded-2xl bg-teal-50 p-6 ring-1 ring-teal-200"><div className="flex flex-wrap items-center justify-between gap-3"><p className="text-xs font-black uppercase tracking-[0.2em] text-teal-700">Steg {step + 1} av {selected.runbook.length}</p><span className="rounded-full bg-white px-3 py-1 text-xs font-black text-teal-700 ring-1 ring-teal-200">{selected.title}</span></div><h3 className="mt-3 text-2xl font-black">{current.title}</h3><RunbookBlock label="Gör" text={current.do} tone="teal" /><RunbookBlock label="Säg eller fråga" text={`“${current.say}”`} tone="violet" /><RunbookBlock label="Kontrollera innan du går vidare" text={current.check} tone="amber" /><label className="mt-6 flex cursor-pointer items-center gap-3"><input type="checkbox" checked={checked} onChange={(e) => setChecked(e.target.checked)} className="h-5 w-5 accent-teal-700" /><span className="font-bold">Steget är klart</span></label><button disabled={!checked} onClick={() => { setStep(step + 1); setChecked(false); }} className="mt-5 rounded-xl bg-teal-700 px-5 py-3 font-bold text-white disabled:cursor-not-allowed disabled:opacity-40">{step === selected.runbook.length - 1 ? "Avsluta körschemat →" : "Nästa steg →"}</button></section>}
       </div>}
     </div>
+  </section>;
+}
+
+const demoTipsSections = [
+  { icon: MonitorPlay, title: "Innan demon", items: ["Bestäm vad deltagarna ska förstå eller kunna reagera på efter demon.", "Välj hellre 1–3 relevanta saker än att försöka visa allt som gjorts.", "Använd den faktiska produkten så långt det går, inte en presentation av produkten.", "Förbered realistisk testdata och kontrollera miljö, behörigheter och skärmdelning.", "Ha rätt flikar öppna och stäng sådant som kan störa eller visa olämplig information.", "Bestäm vem som visar vad.", "Förbered 1–2 konkreta feedbackfrågor."] },
+  { icon: Wrench, title: "Under demon", items: ["Börja med behovet, inte implementationen.", "Sätt sammanhanget kort: Problem → förändring → förväntat värde.", "Visa ett sammanhängande användarflöde i stället för en lista med utvecklade funktioner.", "Undvik att hoppa mellan kod, backlogg och produkt om det inte behövs för dialogen.", "Låt gärna utvecklarna själva visa det de byggt.", "Stanna vid naturliga punkter och bjud in till riktad feedback.", "Om tekniken strular: fortsätt samtalet och felsök efteråt."] },
+  { icon: MessageCircle, title: "Från demo till dialog", questions: ["Vad i det här skapar mest värde för användaren?", "Var skulle en användare kunna fastna?", "Löser det här problemet vi försökte lösa?", "Vad skulle hindra er från att använda detta?", "Vad har förändrats sedan vi började arbeta med behovet?", "Påverkar det vi sett vad vi borde prioritera härnäst?"] }
+];
+
+const demoTipsCheck = {
+  Före: ["Jag vet vad vi vill få feedback på", "Testdata är redo", "Rätt miljö och behörigheter fungerar", "Onödiga flikar och notifikationer är stängda", "Vi vet vem som visar vad"],
+  Under: ["Börja med behovet", "Visa användarflödet", "Förklara värdet, inte varje teknisk detalj", "Stanna för riktad feedback"],
+  Efter: ["Sammanfatta vad vi lärde oss", "Fånga ny information och ändrade förutsättningar", "Avgör om Product Backlog behöver anpassas"]
+};
+
+function DemoTips() {
+  const [open, setOpen] = useState(false);
+  const [checked, setChecked] = useState({});
+  const toggle = (item) => setChecked((current) => ({ ...current, [item]: !current[item] }));
+
+  return <section className="overflow-hidden rounded-2xl bg-white ring-1 ring-indigo-200 shadow-sm">
+    <button type="button" onClick={() => setOpen((value) => !value)} className="flex w-full items-center justify-between gap-4 p-6 text-left transition hover:bg-indigo-50/50">
+      <div className="flex items-center gap-4"><span className="grid h-12 w-12 place-items-center rounded-2xl bg-indigo-100 text-2xl">🎬</span><div><p className="text-xs font-black uppercase tracking-[0.2em] text-indigo-600">Praktiskt stöd</p><h3 className="mt-1 text-xl font-black">En bra demo</h3><p className="mt-1 text-sm text-slate-500">Tips före, under och efter demon – plus feedbackfrågor och Demoakuten.</p></div></div>
+      <ChevronDown className={"h-5 w-5 shrink-0 text-indigo-700 transition-transform " + (open ? "rotate-180" : "")} />
+    </button>
+    {open && <div className="space-y-5 border-t border-indigo-100 px-6 pb-6 pt-5">
+      <div className="rounded-2xl bg-amber-50 p-5 ring-1 ring-amber-200"><div className="flex gap-3"><ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-amber-700" /><div><h4 className="font-black">Demo ≠ Sprint Review</h4><p className="mt-2 text-sm leading-6 text-slate-700">En demo kan göra Sprintens resultat konkret och ge deltagarna något att reagera på, men är inte hela Sprint Review. Review handlar också om dialog, lärande, förändrade förutsättningar och vad som är mest värdefullt framåt. Tipsen går även att använda när ni demar utanför Sprint Review.</p></div></div></div>
+      <div className="grid gap-4 lg:grid-cols-3">{demoTipsSections.map((section) => { const Icon = section.icon; return <section key={section.title} className="rounded-2xl bg-white p-5 ring-1 ring-slate-200"><div className="flex items-center gap-3"><span className="grid h-9 w-9 place-items-center rounded-xl bg-indigo-50 text-indigo-700"><Icon className="h-5 w-5" /></span><h4 className="font-black">{section.title}</h4></div>{section.items && <ul className="mt-4 space-y-3">{section.items.map((item) => <li key={item} className="flex gap-3 text-sm leading-6 text-slate-700"><span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-teal-500" />{item}</li>)}</ul>}{section.questions && <ul className="mt-4 space-y-3">{section.questions.map((item) => <li key={item} className="rounded-xl bg-sky-50 p-3 text-sm font-medium leading-6 text-slate-700">“{item}”</li>)}</ul>}</section>; })}</div>
+      <section className="rounded-2xl bg-indigo-950 p-5 text-white"><p className="text-xs font-black uppercase tracking-[0.2em] text-violet-300">30 sekunder räcker</p><h4 className="mt-2 text-xl font-black">Problem → förändring → förväntat värde</h4><p className="mt-4 rounded-xl bg-white/10 p-4 text-sm leading-7 text-indigo-50">“Tidigare behövde användaren gå via tre olika vyer för att göra X. Under Sprinten har vi samlat det till ett flöde. Vi vill framför allt få er feedback på om det nya flödet känns begripligt.”</p></section>
+      <section className="rounded-2xl bg-white p-5 ring-1 ring-slate-200"><div className="flex items-center gap-3"><CheckCircle2 className="h-5 w-5 text-teal-600" /><div><p className="text-xs font-black uppercase tracking-[0.2em] text-teal-700">Fusklapp</p><h4 className="font-black">Demo-check</h4></div></div><p className="mt-2 text-sm text-slate-500">Tillfällig checklista inför demon. Den sparas inte som personlig progress.</p><div className="mt-5 grid gap-5 md:grid-cols-3">{Object.entries(demoTipsCheck).map(([title, items]) => <div key={title}><h5 className="font-black">{title}</h5><div className="mt-2 space-y-1">{items.map((item) => <label key={item} className="flex cursor-pointer items-start gap-3 rounded-xl p-2 hover:bg-slate-50"><input type="checkbox" checked={Boolean(checked[item])} onChange={() => toggle(item)} className="mt-1 h-5 w-5 accent-teal-600" /><span className={"text-sm leading-6 " + (checked[item] ? "text-slate-400 line-through" : "text-slate-700")}>{item}</span></label>)}</div></div>)}</div></section>
+      <section className="rounded-2xl bg-orange-50 p-5 ring-1 ring-orange-100"><p className="text-xs font-black uppercase tracking-[0.2em] text-orange-700">När det skaver</p><h4 className="mt-2 text-xl font-black">🚑 Demoakuten</h4><div className="mt-4 grid gap-3 md:grid-cols-2">{[["Tekniken fungerar inte", "Beskriv användarflödet och vilket resultat ni ville granska. Fortsätt dialogen och felsök efteråt."], ["Ingen säger något", "Sluta fråga ”någon feedback?”. Ställ en specifik fråga och ge deltagarna kort egen tänketid."], ["Det blir för tekniskt", "Gå tillbaka till: Vilket användarbehov försöker vi lösa och vilket värde förväntar vi oss?"], ["Demon tar över hela Review", "Timeboxa visningen och lämna utrymme för dialog om resultat, förändrade förutsättningar och nästa steg."]].map(([title, text]) => <div key={title} className="rounded-xl bg-white p-4 ring-1 ring-orange-100"><h5 className="font-black">{title}</h5><p className="mt-2 text-sm leading-6 text-slate-700">{text}</p></div>)}</div></section>
+    </div>}
   </section>;
 }
 
