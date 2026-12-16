@@ -1,0 +1,83 @@
+.tc-feedback-launcher {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 1000;
+  padding: 12px 20px;
+  border: none;
+  border-radius: 30px;
+  background: #174ea6;
+  color: white;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 4px 16px #0003;
+}
+
+.tc-feedback-launcher:hover {
+  background: #123d84;
+}
+
+.tc-feedback-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1001;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: #0007;
+}
+
+.tc-feedback-dialog {
+  position: relative;
+  width: min(100%, 420px);
+  padding: 28px;
+  border-radius: 14px;
+  background: white;
+  color: #202124;
+  box-shadow: 0 12px 40px #0004;
+}
+
+.tc-feedback-dialog h2 {
+  margin-top: 0;
+}
+
+.tc-feedback-dialog p {
+  overflow-wrap: anywhere;
+}
+
+.tc-feedback-close {
+  position: absolute;
+  top: 10px;
+  right: 14px;
+  border: none;
+  background: transparent;
+  font-size: 30px;
+  cursor: pointer;
+}
+
+.tc-feedback-action {
+  display: block;
+  width: 100%;
+  margin-top: 12px;
+  padding: 12px;
+  border: 1px solid #174ea6;
+  border-radius: 8px;
+  background: white;
+  color: #174ea6;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tc-feedback-action.primary {
+  background: #174ea6;
+  color: white;
+}
+
+@media (max-width: 480px) {
+  .tc-feedback-launcher {
+    right: 16px;
+    bottom: 16px;
+  }
+}
