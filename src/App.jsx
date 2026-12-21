@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { HashRouter, useLocation, useNavigate } from "react-router-dom";
-import { ArrowLeft, Sparkles, X, CheckCircle2, ChevronDown, MessageCircle, MonitorPlay, ShieldAlert, Wrench, CalendarDays, LifeBuoy, Compass as CompassIcon, Sprout, ArrowRight } from "lucide-react";
+import { ArrowLeft, Sparkles, X, CheckCircle2, ChevronDown, MessageCircle, MonitorPlay, ShieldAlert, Wrench, CalendarDays, LifeBuoy, Compass as CompassIcon, Sprout, ArrowRight , Star, Link2 } from "lucide-react";
 
 const pages = [
   { id: "new", icon: "🌱", title: "Ny som Team Coach", text: "Stöd för din första tid i rollen.", accent: "bg-violet-500" },
@@ -629,11 +629,11 @@ function CeremonyGuide({ selectedId, onSelect, onFavoritesChange }) {
   const current = selected.runbook[step];
   return <section className="space-y-6">
     <BackButton onClick={() => onSelect(null)} label="Till Ceremoniguiden" />
-    <div className="rounded-3xl bg-white p-7 ring-1 ring-slate-200">
-      <div className="flex flex-wrap items-start justify-between gap-4"><div><p className="text-xs font-black uppercase tracking-[0.2em] text-teal-700">{selected.time}</p><h2 className="mt-2 text-3xl font-black">{selected.icon} {selected.title}</h2></div><div className="flex flex-wrap gap-2"><CopyPageLink /><FavoriteButton id={`ceremony:${selected.id}`} onChange={onFavoritesChange} /></div></div><p className="mt-2 max-w-4xl text-sm leading-6 text-slate-600">{selected.purpose}</p>
+    <div className="bg-white px-2 py-6 sm:px-6">
+      <div className="flex flex-wrap items-start justify-between gap-4"><div><p className="text-xs font-black uppercase tracking-[0.2em] text-teal-700">{selected.time}</p><h2 className="mt-2 text-3xl font-semibold tracking-tight">{selected.icon} {selected.title}</h2></div><div className="flex flex-wrap gap-2"><CopyPageLink compact /><FavoriteButton compact id={`ceremony:${selected.id}`} onChange={onFavoritesChange} /></div></div><p className="mt-2 max-w-4xl text-sm leading-6 text-slate-600">{selected.purpose}</p>
       <div className="mt-7 flex gap-2 border-b border-slate-200"><button onClick={() => setTab("guide")} className={`border-b-2 px-4 py-3 text-sm font-black ${tab === "guide" ? "border-teal-600 text-teal-700" : "border-transparent text-slate-500"}`}>Om ceremonin</button><button onClick={() => setTab("runbook")} className={`border-b-2 px-4 py-3 text-sm font-black ${tab === "runbook" ? "border-teal-600 text-teal-700" : "border-transparent text-slate-500"}`}>Körschema</button></div>
       {tab === "guide" ? <div className="mt-7 space-y-5">
-        <section className="rounded-2xl bg-violet-50 p-6 ring-1 ring-violet-100"><p className="text-xs font-black uppercase tracking-[0.2em] text-violet-700">Scrumguiden</p><h3 className="mt-2 text-xl font-black">Vad är {selected.title} till för?</h3><p className="mt-3 text-sm leading-7 text-slate-700">{selected.guide}</p><ul className="mt-5 grid gap-3 md:grid-cols-2">{selected.scrumGuide.map((text) => <li key={text} className="flex gap-3 rounded-xl bg-white p-4 text-sm leading-6 text-slate-700 ring-1 ring-violet-100"><span className="font-black text-violet-600">✓</span>{text}</li>)}</ul></section>
+        <section className="rounded-2xl bg-violet-50/60 p-6"><p className="text-xs font-black uppercase tracking-[0.2em] text-violet-700">Scrumguiden</p><h3 className="mt-2 text-xl font-semibold">Vad är {selected.title} till för?</h3><p className="mt-3 text-sm leading-7 text-slate-700">{selected.guide}</p><ul className="mt-5 grid gap-3 md:grid-cols-2">{selected.scrumGuide.map((text) => <li key={text} className="flex gap-3 py-2 text-sm leading-6 text-slate-700"><span className="font-black text-violet-600">✓</span>{text}</li>)}</ul></section>
         <CeremonyList title="Inför mötet" items={selected.before} />
         <CeremonyList title="Enkelt upplägg" items={selected.steps} />
         <CeremonyList title="Din roll som TC" items={selected.coach} />
@@ -739,9 +739,27 @@ function toggleFavorite(id) {
   try { window.localStorage.setItem(USER_STATE_STORAGE_KEY, JSON.stringify({ ...state, favorites: next })); } catch {}
   return next;
 }
-function FavoriteButton({ id, onChange }) {
+function FavoriteButton({ id, onChange, compact = false }) {
   const [active, setActive] = useState(() => loadFavorites().includes(id));
   const handleClick = () => { const next = toggleFavorite(id); setActive(next.includes(id)); onChange?.(); };
+  if (compact) {
+    return (
+      <button
+        type="button"
+        onClick={handleClick}
+        aria-label={active ? "Ta bort favorit" : "Lägg till favorit"}
+        aria-pressed={active}
+        title={active ? "Ta bort favorit" : "Lägg till favorit"}
+        className="grid h-10 w-10 place-items-center rounded-lg text-slate-600 transition hover:bg-indigo-50 hover:text-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+      >
+        <Star
+          className={`h-5 w-5 ${active ? "fill-amber-400 text-amber-600" : ""}`}
+          aria-hidden="true"
+        />
+      </button>
+    );
+  }
+
   return <button type="button" onClick={handleClick} aria-pressed={active} className={`shrink-0 rounded-full px-4 py-2 text-sm font-black transition ${active ? "bg-amber-400 text-amber-950 shadow-sm" : "bg-slate-100 text-slate-600 hover:bg-amber-50 hover:text-amber-700"}`}>{active ? "★ Favorit" : "☆ Favorit"}</button>;
 }
 function resolveFavorite(id) {
@@ -752,7 +770,7 @@ function resolveFavorite(id) {
   return null;
 }
 
-function CopyPageLink() {
+function CopyPageLink({ compact = false }) {
   const [copied, setCopied] = useState(false);
   const copy = async () => {
     try {
@@ -761,10 +779,25 @@ function CopyPageLink() {
       window.setTimeout(() => setCopied(false), 2000);
     } catch { window.prompt("Kopiera länken:", window.location.href); }
   };
+  if (compact) {
+    return (
+      <button
+        type="button"
+        onClick={copy}
+        aria-label={copied ? "Länken kopierad" : "Kopiera länk"}
+        title={copied ? "Länken kopierad" : "Kopiera länk"}
+        className="grid h-10 w-10 place-items-center rounded-lg text-slate-600 transition hover:bg-indigo-50 hover:text-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+      >
+        <Link2 className="h-5 w-5" aria-hidden="true" />
+        {copied && <span className="sr-only" role="status">Länken kopierad</span>}
+      </button>
+    );
+  }
+
   return <button type="button" onClick={copy} className="rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-bold text-indigo-700 hover:bg-indigo-50">{copied ? "✓ Kopierad" : "🔗 Kopiera länk"}</button>;
 }
 
-function CeremonyList({ title, items }) { return <section className="w-full rounded-2xl bg-white p-6 ring-1 ring-slate-200"><h3 className="font-black">{title}</h3><ol className="mt-4 space-y-3">{items.map((item, i) => <li key={item} className="flex gap-3 text-sm leading-6 text-slate-600"><span className="font-black text-violet-500">{i + 1}.</span>{item}</li>)}</ol></section>; }
+function CeremonyList({ title, items }) { return <section className="w-full border-b border-slate-200 px-2 py-6"><h3 className="font-black">{title}</h3><ol className="mt-4 space-y-3">{items.map((item, i) => <li key={item} className="flex gap-3 text-sm leading-6 text-slate-600"><span className="font-black text-violet-500">{i + 1}.</span>{item}</li>)}</ol></section>; }
 function RunbookBlock({ label, text, tone }) { const style = tone === "amber" ? "bg-amber-50 ring-amber-200 text-amber-700" : tone === "violet" ? "bg-white ring-violet-100 text-violet-700" : "bg-white ring-teal-100 text-teal-700"; return <section className={`mt-4 rounded-xl p-5 ring-1 ${style}`}><p className="text-xs font-black uppercase tracking-widest">{label}</p><p className="mt-2 text-sm font-medium leading-6 text-slate-700">{text}</p></section>; }
 function ProblemList({ title, items }) { return <section className="mt-5 rounded-2xl bg-white p-6 ring-1 ring-slate-200"><h3 className="font-black">{title}</h3><ul className="mt-4 space-y-3">{items.map((item) => <li key={item} className="flex gap-3 text-sm leading-6 text-slate-700"><span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-orange-400" />{item}</li>)}</ul></section>; }
 function SectionTitle({ label, title }) { return <div><p className="text-xs font-black uppercase tracking-[0.2em] text-violet-600">{label}</p><h2 className="mt-1 text-2xl font-black">{title}</h2></div>; }
