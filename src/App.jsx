@@ -368,7 +368,14 @@ function Home({ onOpen, favorites }) {
     ? favoriteItems
     : favoriteItems.slice(0, 4);
   return <div className="flex flex-col gap-8">
-    <Hero title="Vad behöver du hjälp med idag?" text="Praktiskt stöd för att facilitera, coacha och hjälpa teamet bli mer självledande." />
+    <section className="rounded-3xl bg-gradient-to-br from-[#EDE9FE] via-[#DBEAFE] to-[#ECFEFF] px-8 py-9 ring-1 ring-indigo-100">
+  <h1 className="text-3xl font-semibold tracking-tight text-slate-900 md:text-4xl">
+    Vad behöver du hjälp med idag?
+  </h1>
+  <p className="mt-3 max-w-3xl text-base leading-7 text-slate-600">
+    Praktiskt stöd för att facilitera, coacha och hjälpa teamet bli mer självledande.
+  </p>
+</section>
     {favoriteItems.length > 0 && (
       <section className="order-2 rounded-2xl border border-slate-200 bg-white p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -421,7 +428,7 @@ function Home({ onOpen, favorites }) {
         key={id}
         type="button"
         onClick={() => onOpen(id)}
-        className="group flex min-h-32 items-center gap-5 rounded-2xl border border-slate-200 bg-white p-6 text-left transition hover:border-indigo-300 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+        className="group flex min-h-32 items-center gap-5 rounded-2xl border border-slate-200 bg-white p-6 text-left shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-indigo-300 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
       >
         <span className={`grid h-14 w-14 shrink-0 place-items-center rounded-xl ${color}`}>
           <Icon className="h-7 w-7" strokeWidth={1.75} aria-hidden="true" />
