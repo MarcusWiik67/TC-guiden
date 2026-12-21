@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { HashRouter, useLocation, useNavigate } from "react-router-dom";
-import { ArrowLeft, Sparkles, X, CheckCircle2, ChevronDown, MessageCircle, MonitorPlay, ShieldAlert, Wrench } from "lucide-react";
+import { ArrowLeft, Sparkles, X, CheckCircle2, ChevronDown, MessageCircle, MonitorPlay, ShieldAlert, Wrench, CalendarDays, LifeBuoy, Compass as CompassIcon, Sprout, ArrowRight } from "lucide-react";
 
 const pages = [
   { id: "new", icon: "🌱", title: "Ny som Team Coach", text: "Stöd för din första tid i rollen.", accent: "bg-violet-500" },
@@ -238,9 +238,15 @@ function RoutedApp() {
   const goHome = () => navigate("/");
   const goTo = (nextView) => navigate(nextView === "home" ? "/" : nextView.startsWith("/") ? nextView : "/" + nextView);
   return <div className="min-h-screen bg-slate-50 text-slate-900">
-    <Header onHome={goHome} />
+    <Header onHome={goHome} onNavigate={goTo} activeView={view} />
     <main className="mx-auto max-w-6xl px-5 py-9">
-      {view !== "home" && <BackButton onClick={goHome} />}
+      {view !== "home" && (
+  <Breadcrumbs
+    view={view}
+    selectedId={selectedId}
+    onNavigate={goTo}
+  />
+)}
       {view === "home" ? <Home onOpen={goTo} favorites={favorites} /> : <div className="space-y-8">
 <Hero title={page.icon + " " + page.title} text={page.text} />
         {view === "new" && <NewCoach />}
@@ -252,37 +258,189 @@ function RoutedApp() {
   </div>;
 }
 
-function Header({ onHome }) {
-  return <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/90 backdrop-blur">
-    <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-4">
-      <button onClick={onHome} className="flex items-center gap-2 font-black">
-        <span className="grid h-8 w-8 place-items-center rounded-xl bg-gradient-to-br from-indigo-700 to-teal-500 text-white"><Sparkles className="h-4 w-4" /></span>
-        TC-guiden
+function Breadcrumbs({ view, selectedId, onNavigate }) {
+  const page = pages.find((item) => item.id === view);
+
+  const collections = {
+    ceremonies,
+    problems,
+    compass: compassSections
+  };
+
+  const selected = collections[view]?.find(
+    (item) => item.id === selectedId
+  );
+
+  if (!page) return null;
+
+  return (
+    <nav
+      aria-label="Brödsmulenavigation"
+      className="mb-7 flex flex-wrap items-center gap-2 text-sm"
+    >
+      <button
+        type="button"
+        onClick={() => onNavigate("home")}
+        className="text-slate-500 hover:text-indigo-700"
+      >
+        Start
       </button>
-      <span className="rounded-full bg-indigo-50 px-3 py-1 text-[10px] font-black uppercase tracking-widest text-indigo-700">MVP 1.0</span>
-    </div>
-  </header>;
+
+      <span className="text-slate-300">/</span>
+
+      {selected ? (
+        <>
+          <button
+            type="button"
+            onClick={() => onNavigate(view)}
+            className="text-slate-500 hover:text-indigo-700"
+          >
+            {page.title}
+          </button>
+
+          <span className="text-slate-300">/</span>
+
+          <span
+            aria-current="page"
+            className="font-medium text-slate-900"
+          >
+            {selected.title}
+          </span>
+        </>
+      ) : (
+        <span
+          aria-current="page"
+          className="font-medium text-slate-900"
+        >
+          {page.title}
+        </span>
+      )}
+    </nav>
+  );
+}
+function Header({ onHome, onNavigate, activeView }) {
+  const navigation = [
+    { id: "home", title: "Start" },
+    ...pages
+  ];
+
+  return (
+    <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/95 backdrop-blur">
+      <div className="mx-auto flex max-w-6xl items-center gap-8 px-5 py-4">
+        <button
+          type="button"
+          onClick={onHome}
+          className="shrink-0 text-lg font-semibold tracking-tight text-slate-900"
+        >
+          TC-guiden
+        </button>
+
+        <nav aria-label="Huvudnavigation" className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto">
+          {navigation.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => onNavigate(item.id)}
+              aria-current={activeView === item.id ? "page" : undefined}
+              className={`shrink-0 border-b-2 px-3 py-2 text-sm font-medium transition ${
+                activeView === item.id
+                  ? "border-indigo-600 text-indigo-700"
+                  : "border-transparent text-slate-600 hover:text-indigo-700"
+              }`}
+            >
+              {item.title}
+            </button>
+          ))}
+        </nav>
+
+        <span className="hidden shrink-0 rounded-full bg-indigo-50 px-3 py-1 text-[10px] font-semibold uppercase tracking-widest text-indigo-700 xl:inline">
+          MVP 1.0
+        </span>
+      </div>
+    </header>
+  );
 }
 
 function Home({ onOpen, favorites }) {
   const favoriteItems = favorites.map(resolveFavorite).filter(Boolean);
-  return <div className="space-y-8">
+  const [showAllFavorites, setShowAllFavorites] = useState(false);
+  const visibleFavorites = showAllFavorites
+    ? favoriteItems
+    : favoriteItems.slice(0, 4);
+  return <div className="flex flex-col gap-8">
     <Hero title="Vad behöver du hjälp med idag?" text="Praktiskt stöd för att facilitera, coacha och hjälpa teamet bli mer självledande." />
-    {favoriteItems.length > 0 && <section className="rounded-3xl bg-white p-6 ring-1 ring-slate-200">
-      <div className="flex items-center justify-between gap-4"><div><p className="text-xs font-black uppercase tracking-[0.2em] text-amber-600">Snabbvägar</p><h2 className="mt-1 text-2xl font-black">⭐ Mina favoriter</h2></div><span className="rounded-full bg-amber-50 px-3 py-1 text-xs font-black text-amber-700">{favoriteItems.length}</span></div>
-      <div className="mt-5 grid gap-3 md:grid-cols-2">{favoriteItems.map((item) => <button key={item.favoriteId} type="button" onClick={() => onOpen(item.route)} className="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-left transition hover:-translate-y-0.5 hover:border-amber-300 hover:bg-amber-50 hover:shadow-sm"><div className="flex items-center gap-3"><span className="text-xl">{item.icon}</span><div><p className="font-black">{item.title}</p><p className="mt-1 text-xs text-slate-500">{item.area}</p></div></div></button>)}</div>
-    </section>}
-    <section className="grid gap-5 md:grid-cols-2">
-      {pages.map((p) => <button key={p.id} onClick={() => onOpen(p.id)} className="group relative min-h-48 overflow-hidden rounded-[2rem] border border-slate-200 bg-white p-6 text-left shadow-sm transition-all duration-200 hover:-translate-y-1 hover:border-violet-300 hover:shadow-xl focus:outline-none focus:ring-2 focus:ring-violet-500">
-        <div className={`absolute inset-x-0 top-0 h-1.5 ${p.accent}`} />
-        <div className="flex items-start justify-between">
-          <span className="grid h-14 w-14 place-items-center rounded-2xl bg-slate-50 text-3xl ring-1 ring-slate-100 transition group-hover:scale-105">{p.icon}</span>
-          <span className="rounded-full bg-slate-50 px-3 py-1.5 text-xs font-black text-slate-500 transition group-hover:bg-violet-50 group-hover:text-violet-700">Öppna →</span>
+    {favoriteItems.length > 0 && (
+      <section className="order-2 rounded-2xl border border-slate-200 bg-white p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-xl font-semibold text-slate-900">
+            Mina favoriter
+          </h2>
+
+          {favoriteItems.length > 4 && (
+            <button
+              type="button"
+              onClick={() => setShowAllFavorites((value) => !value)}
+              aria-expanded={showAllFavorites}
+              className="rounded-lg px-3 py-2 text-sm font-medium text-indigo-700 hover:bg-indigo-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+            >
+              {showAllFavorites
+                ? "Visa färre"
+                : `Visa fler (${favoriteItems.length - 4})`}
+            </button>
+          )}
         </div>
-        <h2 className="mt-5 text-xl font-black tracking-tight">{p.title}</h2>
-        <p className="mt-2 text-sm leading-6 text-slate-500">{p.text}</p>
-      </button>)}
-    </section>
+
+        <div className="mt-4 grid gap-x-6 md:grid-cols-2">
+          {visibleFavorites.map((item) => (
+            <button
+              key={item.favoriteId}
+              type="button"
+              onClick={() => onOpen(item.route)}
+              className="flex min-w-0 items-center justify-between gap-3 border-t border-slate-100 py-3 text-left text-sm font-medium text-slate-700 transition hover:text-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+            >
+              <span className="min-w-0">{item.title}</span>
+              <span aria-hidden="true" className="text-slate-400">
+                →
+              </span>
+            </button>
+          ))}
+        </div>
+      </section>
+    )}
+    <section className="order-1 grid gap-4 md:grid-cols-2">
+  {[
+    { id: "ceremonies", action: "Förbereda eller hålla ett möte", Icon: CalendarDays, color: "bg-violet-50 text-violet-700" },
+    { id: "problems", action: "Hantera en utmaning i teamet", Icon: LifeBuoy, color: "bg-orange-50 text-orange-700" },
+    { id: "compass", action: "Förstå något inom Scrum", Icon: CompassIcon, color: "bg-blue-50 text-blue-700" },
+    { id: "new", action: "Komma igång som Team Coach", Icon: Sprout, color: "bg-emerald-50 text-emerald-700" }
+  ].map(({ id, action, Icon, color }) => {
+    const page = pages.find((p) => p.id === id);
+
+    return (
+      <button
+        key={id}
+        type="button"
+        onClick={() => onOpen(id)}
+        className="group flex min-h-32 items-center gap-5 rounded-2xl border border-slate-200 bg-white p-6 text-left transition hover:border-indigo-300 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+      >
+        <span className={`grid h-14 w-14 shrink-0 place-items-center rounded-xl ${color}`}>
+          <Icon className="h-7 w-7" strokeWidth={1.75} aria-hidden="true" />
+        </span>
+
+        <span className="min-w-0 flex-1">
+          <span className="block text-lg font-semibold tracking-tight text-slate-900">
+            {action}
+          </span>
+          <span className="mt-1 block text-sm text-slate-500">
+            {page.title}
+          </span>
+        </span>
+
+        <ArrowRight className="h-5 w-5 shrink-0 text-slate-500 transition group-hover:translate-x-1 group-hover:text-indigo-700" aria-hidden="true" />
+      </button>
+    );
+  })}
+</section>
   </div>;
 }
 
