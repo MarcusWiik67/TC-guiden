@@ -249,7 +249,7 @@ function RoutedApp() {
   />
 )}
       {view === "home" ? <Home onOpen={goTo} favorites={favorites} /> : <div className="space-y-8">
-<Hero title={page.icon + " " + page.title} text={page.text} />
+<Hero title={page.title} text={page.text} />
         {view === "new" && <NewCoach />}
         {view === "ceremonies" && <CeremonyGuide selectedId={selectedId} onSelect={(id) => navigate(id ? "/ceremonies/" + id : "/ceremonies")} onFavoritesChange={refreshFavorites} />}
         {view === "problems" && <ProblemContent selectedId={selectedId} onSelect={(id) => navigate(id ? "/problems/" + id : "/problems")} onFavoritesChange={refreshFavorites} />}
@@ -369,14 +369,7 @@ function Home({ onOpen, favorites }) {
     ? favoriteItems
     : favoriteItems.slice(0, 4);
   return <div className="flex flex-col gap-8">
-    <section className="rounded-3xl bg-gradient-to-br from-[#EDE9FE] via-[#DBEAFE] to-[#ECFEFF] px-8 py-9 ring-1 ring-indigo-100">
-  <h1 className="text-3xl font-semibold tracking-tight text-slate-900 md:text-4xl">
-    Vad behöver du hjälp med idag?
-  </h1>
-  <p className="mt-3 max-w-3xl text-base leading-7 text-slate-600">
-    Praktiskt stöd för att facilitera, coacha och hjälpa teamet bli mer självledande.
-  </p>
-</section>
+    <Hero title="Vad behöver du hjälp med idag?" text="Praktiskt stöd för att facilitera, coacha och hjälpa teamet bli mer självledande." />
     {favoriteItems.length > 0 && (
       <section className="order-2 rounded-2xl border border-slate-200 bg-white p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -880,4 +873,15 @@ function RunbookBlock({ label, text, tone }) { const style = tone === "amber" ? 
 function ProblemList({ title, items }) { return <section className="mt-5 border-b border-slate-200 px-2 py-6"><h3 className="font-black">{title}</h3><ul className="mt-4 space-y-3">{items.map((item) => <li key={item} className="flex gap-3 text-sm leading-6 text-slate-700"><span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-orange-400" />{item}</li>)}</ul></section>; }
 function SectionTitle({ label, title }) { return <div><p className="text-xs font-black uppercase tracking-[0.2em] text-violet-600">{label}</p><h2 className="mt-1 text-2xl font-black">{title}</h2></div>; }
 function BackButton({ onClick, label = "Till startsidan" }) { return <button onClick={onClick} className="mb-7 inline-flex items-center gap-2 text-sm font-bold text-slate-500 hover:text-indigo-700"><ArrowLeft className="h-4 w-4" />{label}</button>; }
-function Hero({ title, text }) { return <section className="rounded-[2rem] bg-gradient-to-br from-indigo-950 via-indigo-900 to-teal-700 p-8 text-white shadow-lg"><h1 className="text-4xl font-black">{title}</h1><p className="mt-2 max-w-3xl text-white/75">{text}</p></section>; }
+function Hero({ title, text }) {
+  return (
+    <section className="rounded-3xl bg-gradient-to-br from-[#EDE9FE] via-[#DBEAFE] to-[#ECFEFF] px-8 py-9 ring-1 ring-indigo-100">
+      <h1 className="text-3xl font-semibold tracking-tight text-slate-900 md:text-4xl">
+        {title}
+      </h1>
+      <p className="mt-3 max-w-3xl text-base leading-7 text-slate-600">
+        {text}
+      </p>
+    </section>
+  );
+}
